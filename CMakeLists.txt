@@ -9,3 +9,8 @@ enable_testing()
 add_test(NAME smoke_test COMMAND out)
 add_test(NAME greeting_test COMMAND greeting_test)
 install(TARGETS out RUNTIME DESTINATION bin)
+
+add_executable(frame_test tests/frame_test.cpp)
+target_include_directories(frame_test PRIVATE src)
+target_compile_features(frame_test PRIVATE cxx_std_17)
+add_test(NAME frame_test COMMAND frame_test)
