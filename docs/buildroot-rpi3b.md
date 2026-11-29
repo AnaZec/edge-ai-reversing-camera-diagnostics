@@ -61,11 +61,26 @@ mode `700` and `authorized_keys` to mode `600`.
 From the extracted Buildroot directory, run:
 
 ```sh
-make defconfig BR2_DEFCONFIG=/path/to/automotive-edge-ai-platform/buildroot/rpi3b_defconfig
-make
+  make BR2_EXTERNAL="$project_dir/buildroot/external" \
+  BR2_DEFCONFIG="$project_dir/buildroot/rpi3b_defconfig" defconfig
 ```
 
 Replace `/path/to/automotive-edge-ai-platform` with your local repo path.
 The build produces `output/images/sdcard.img`. The saved recipe was
 reloaded in a fresh output directory, and its active settings matched
 the configuration used for the successful Pi boot.
+
+## Application package and boot verification
+
+Buildroot cross-compiles the C++ application for AArch64 and installs it
+as `/usr/bin/out`. The package installs `/etc/init.d/S99edge-ai-app`,
+which runs the app once at boot.
+
+After flashing the image and booting the Pi, I connected over SSH and ran:
+
+```sh
+cat /run/edge-ai-app.log
+```
+
+The log contained `First line!!` before any manual launch. The app ran
+with the shared libraries already included in the image.
