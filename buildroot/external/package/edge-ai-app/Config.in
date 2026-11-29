@@ -1,0 +1,5 @@
+config BR2_PACKAGE_EDGE_AI_APP
+	bool "edge-ai-app"
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Build the automotive edge AI platform application.
