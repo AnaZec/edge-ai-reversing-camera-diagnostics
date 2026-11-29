@@ -3,9 +3,13 @@
 class SingleFrameSource : public ImageSource {
 public:
     ImageSourceResult next() override {
-        // If sent_ is already true, return EndOfInput{}.
-        // Otherwise, set sent_ to true and return the 2×2 Frame.
+    if (sent_) {
+        return EndOfInput{};
     }
+
+    sent_ = true;
+    return Frame{2, 2, {0, 64, 128, 255}};
+}
 
 private:
     bool sent_ = false;
