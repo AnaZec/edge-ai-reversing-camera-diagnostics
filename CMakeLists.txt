@@ -29,3 +29,20 @@ add_executable(diagnostics_test tests/diagnostics_test.cpp)
 target_include_directories(diagnostics_test PRIVATE src)
 target_compile_features(diagnostics_test PRIVATE cxx_std_17)
 add_test(NAME diagnostics_test COMMAND diagnostics_test)
+
+add_executable(recorded_image_source_test
+    tests/recorded_image_source_test.cpp
+    src/recorded_image_source.cpp
+)
+target_include_directories(recorded_image_source_test PRIVATE src)
+target_compile_features(recorded_image_source_test PRIVATE cxx_std_17)
+add_test(NAME recorded_image_source_test COMMAND recorded_image_source_test)
+
+find_package(Threads REQUIRED)
+
+add_executable(recorded_replay
+    src/recorded_replay.cpp
+    src/recorded_image_source.cpp
+)
+target_compile_features(recorded_replay PRIVATE cxx_std_17)
+target_link_libraries(recorded_replay PRIVATE Threads::Threads)
