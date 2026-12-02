@@ -46,3 +46,12 @@ add_executable(recorded_replay
 )
 target_compile_features(recorded_replay PRIVATE cxx_std_17)
 target_link_libraries(recorded_replay PRIVATE Threads::Threads)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(v4l2_capture
+        src/v4l2_capture.cpp
+        src/v4l2_image_source.cpp
+    )
+    target_compile_features(v4l2_capture PRIVATE cxx_std_17)
+    target_compile_options(v4l2_capture PRIVATE -Wall -Wextra -Wpedantic)
+endif()
