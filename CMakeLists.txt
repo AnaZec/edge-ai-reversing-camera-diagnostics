@@ -55,3 +55,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_features(v4l2_capture PRIVATE cxx_std_17)
     target_compile_options(v4l2_capture PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+add_executable(frame_pipeline_demo
+    src/frame_pipeline_demo.cpp
+    src/recorded_image_source.cpp
+)
+target_compile_features(frame_pipeline_demo PRIVATE cxx_std_17)
+target_link_libraries(frame_pipeline_demo PRIVATE Threads::Threads)
+
+add_executable(frame_pipeline_test tests/frame_pipeline_test.cpp)
+target_include_directories(frame_pipeline_test PRIVATE src)
+target_compile_features(frame_pipeline_test PRIVATE cxx_std_17)
+target_link_libraries(frame_pipeline_test PRIVATE Threads::Threads)
+add_test(NAME frame_pipeline_test COMMAND frame_pipeline_test)
