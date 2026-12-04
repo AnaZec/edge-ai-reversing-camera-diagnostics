@@ -117,3 +117,26 @@ if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Buildroot)$")
     target_compile_features(camera_health_can PRIVATE cxx_std_17)
     target_compile_options(camera_health_can PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+if(TARGET camera_health_can)
+    target_sources(camera_health_can PRIVATE src/camera_health_can.cpp)
+
+    if(EDGE_AI_ENABLE_TFLITE)
+        add_executable(camera_health_monitor
+            tools/camera_health_monitor.cpp
+            src/camera_health_can.cpp
+            src/camera_health_diagnostics.cpp
+            src/recorded_image_source.cpp
+        )
+        target_include_directories(camera_health_monitor PRIVATE src)
+        target_compile_features(camera_health_monitor PRIVATE cxx_std_17)
+        target_compile_options(camera_health_monitor PRIVATE -Wall -Wextra -Wpedantic)
+        target_link_libraries(camera_health_monitor PRIVATE
+            camera_health_inference Threads::Threads
+        )
+    endif()
+endif()
+
+if(TARGET camera_health_monitor)
+    install(TARGETS camera_health_monitor RUNTIME DESTINATION bin)
+endif()
