@@ -68,3 +68,31 @@ target_include_directories(frame_pipeline_test PRIVATE src)
 target_compile_features(frame_pipeline_test PRIVATE cxx_std_17)
 target_link_libraries(frame_pipeline_test PRIVATE Threads::Threads)
 add_test(NAME frame_pipeline_test COMMAND frame_pipeline_test)
+
+add_executable(camera_health_preprocessing_test
+    tests/camera_health_preprocessing_test.cpp
+    src/camera_health_preprocessing.cpp
+)
+target_include_directories(camera_health_preprocessing_test PRIVATE src)
+target_compile_features(camera_health_preprocessing_test PRIVATE cxx_std_17)
+add_test(NAME camera_health_preprocessing_test COMMAND camera_health_preprocessing_test)
+
+option(EDGE_AI_ENABLE_TFLITE "Build camera-health inference with TensorFlow Lite" OFF)
+
+if(EDGE_AI_ENABLE_TFLITE)
+    find_package(tensorflow-lite CONFIG REQUIRED)
+
+    add_library(camera_health_inference STATIC
+        src/camera_health_preprocessing.cpp
+        src/camera_health_inference.cpp
+    )
+    target_include_directories(camera_health_inference PUBLIC src)
+    target_compile_features(camera_health_inference PUBLIC cxx_std_17)
+    target_link_libraries(camera_health_inference PUBLIC tensorflow-lite::tensorflow-lite)
+
+    add_executable(camera_health_inference_check
+        tools/camera_health_inference_check.cpp
+        src/recorded_image_source.cpp
+    )
+    target_link_libraries(camera_health_inference_check PRIVATE camera_health_inference)
+endif()
