@@ -3,3 +3,11 @@ config BR2_PACKAGE_EDGE_AI_APP
 	depends on BR2_INSTALL_LIBSTDCPP
 	help
 	  Build the automotive edge AI platform application.
+
+config BR2_PACKAGE_EDGE_AI_APP_CAMERA_MONITOR
+	bool "Camera health monitor service"
+	depends on BR2_PACKAGE_EDGE_AI_APP
+	depends on BR2_PACKAGE_CAMERA_HEALTH_SMOKE
+	depends on BR2_INIT_BUSYBOX || BR2_INIT_SYSV
+	help
+	  Run the replay-based camera monitor on vcan0 at boot.

@@ -1,0 +1,83 @@
+#!/bin/sh
+
+program="${CAMERA_HEALTH_PROGRAM:-/usr/bin/camera_health_monitor}"
+model="${CAMERA_HEALTH_MODEL:-/usr/share/camera-health/camera_health_float32.tflite}"
+replay="${CAMERA_HEALTH_REPLAY:-/usr/share/camera-health/replay.gray}"
+run_dir="${CAMERA_HEALTH_RUN_DIR:-/run/camera-health-monitor}"
+pidfile="$run_dir/monitor.pid"
+
+running() {
+    [ -s "$pidfile" ] && start-stop-daemon -K -t -q -p "$pidfile" -x "$program"
+}
+
+start_monitor() {
+    if running; then
+        printf 'Camera monitor already running (PID %s)\n' "$(cat "$pidfile")"
+        return 0
+    fi
+    if [ ! -x "$program" ] || [ ! -s "$model" ] || [ ! -s "$replay" ]; then
+        echo 'Camera monitor needs its executable, model, and replay file.' >&2
+        return 1
+    fi
+    if ! ip link show dev vcan0 >/dev/null 2>&1; then
+        modprobe vcan && ip link add dev vcan0 type vcan || return 1
+    fi
+    ip link set dev vcan0 up || return 1
+
+    start-stop-daemon -S -q -b -m -p "$pidfile" -x "$program" -- \
+        "$model" 320 160 "$replay" || return 1
+    for attempt in 1 2 3; do
+        sleep 1
+        if running; then
+            printf 'Camera monitor started (PID %s)\n' "$(cat "$pidfile")"
+            return 0
+        fi
+    done
+    echo 'Camera monitor did not stay running.' >&2
+    return 1
+}
+
+stop_monitor() {
+    if running; then
+        start-stop-daemon -K -q -o -s TERM -p "$pidfile" -x "$program" || return 1
+        for attempt in 1 2 3; do
+            running || break
+            sleep 1
+        done
+    fi
+    if running; then
+        echo 'Camera monitor still running after SIGTERM.' >&2
+        return 1
+    fi
+    rm -f "$pidfile" || return 1
+    echo 'Camera monitor stopped'
+}
+
+case "${1:-}" in
+    status)
+        if running; then
+            printf 'Camera monitor is running (PID %s)\n' "$(cat "$pidfile")"
+            exit 0
+        fi
+        echo 'Camera monitor is stopped'
+        exit 1
+        ;;
+    start|stop|restart) ;;
+    *) echo "Usage: $0 {start|stop|restart|status}" >&2; exit 2 ;;
+esac
+
+mkdir -p "$run_dir" || exit 1
+if ! mkdir "$run_dir/control.lock" 2>/dev/null; then
+    echo 'Another camera monitor service command is in progress.' >&2
+    exit 1
+fi
+trap 'rmdir "$run_dir/control.lock"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+case "$1" in
+    start) start_monitor ;;
+    stop) stop_monitor ;;
+    restart) stop_monitor && start_monitor ;;
+esac
