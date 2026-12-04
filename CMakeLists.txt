@@ -94,8 +94,16 @@ if(EDGE_AI_ENABLE_TFLITE)
         tools/camera_health_inference_check.cpp
         src/recorded_image_source.cpp
     )
-    target_link_libraries(camera_health_inference_check PRIVATE camera_health_inference)
+        target_link_libraries(camera_health_inference_check PRIVATE camera_health_inference)
+
+    add_executable(camera_health_benchmark tools/camera_health_benchmark.cpp)
+    target_link_libraries(camera_health_benchmark PRIVATE camera_health_inference)
 endif()
 
-add_executable(camera_health_benchmark tools/camera_health_benchmark.cpp)
-target_link_libraries(camera_health_benchmark PRIVATE camera_health_inference)
+add_executable(camera_health_diagnostics_test
+    tests/camera_health_diagnostics_test.cpp
+    src/camera_health_diagnostics.cpp
+)
+target_include_directories(camera_health_diagnostics_test PRIVATE src)
+target_compile_features(camera_health_diagnostics_test PRIVATE cxx_std_17)
+add_test(NAME camera_health_diagnostics_test COMMAND camera_health_diagnostics_test)
