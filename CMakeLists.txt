@@ -96,3 +96,6 @@ if(EDGE_AI_ENABLE_TFLITE)
     )
     target_link_libraries(camera_health_inference_check PRIVATE camera_health_inference)
 endif()
+
+add_executable(camera_health_benchmark tools/camera_health_benchmark.cpp)
+target_link_libraries(camera_health_benchmark PRIVATE camera_health_inference)
