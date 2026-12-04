@@ -1,0 +1,6 @@
+config BR2_PACKAGE_CAMERA_HEALTH_SMOKE
+	bool "camera-health-smoke"
+	depends on BR2_PACKAGE_TENSORFLOW_LITE
+	help
+	  Run one frame through the float32 camera-health model using
+	  the TensorFlow Lite runtime.
