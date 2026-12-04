@@ -107,3 +107,13 @@ add_executable(camera_health_diagnostics_test
 target_include_directories(camera_health_diagnostics_test PRIVATE src)
 target_compile_features(camera_health_diagnostics_test PRIVATE cxx_std_17)
 add_test(NAME camera_health_diagnostics_test COMMAND camera_health_diagnostics_test)
+
+if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Buildroot)$")
+    add_executable(camera_health_can
+        tools/camera_health_can_rx.cpp
+        src/camera_health_diagnostics.cpp
+    )
+    target_include_directories(camera_health_can PRIVATE src)
+    target_compile_features(camera_health_can PRIVATE cxx_std_17)
+    target_compile_options(camera_health_can PRIVATE -Wall -Wextra -Wpedantic)
+endif()
