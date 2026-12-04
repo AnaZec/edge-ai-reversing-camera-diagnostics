@@ -1,0 +1,15 @@
+CAMERA_HEALTH_SMOKE_VERSION = local
+CAMERA_HEALTH_SMOKE_SITE = $(BR2_EXTERNAL_EDGE_AI_PATH)/../../tools/camera-health-smoke
+CAMERA_HEALTH_SMOKE_SITE_METHOD = local
+CAMERA_HEALTH_SMOKE_DEPENDENCIES = tensorflow-lite
+CAMERA_HEALTH_SMOKE_CONF_OPTS = -DCMAKE_SKIP_RPATH=ON
+
+define CAMERA_HEALTH_SMOKE_INSTALL_MODEL
+	$(INSTALL) -D -m 0644 \
+		$(BR2_EXTERNAL_EDGE_AI_PATH)/../../models/camera_health_float32.tflite \
+		$(TARGET_DIR)/usr/share/camera-health/camera_health_float32.tflite
+endef
+
+CAMERA_HEALTH_SMOKE_POST_INSTALL_TARGET_HOOKS += CAMERA_HEALTH_SMOKE_INSTALL_MODEL
+
+$(eval $(cmake-package))
