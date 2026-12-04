@@ -27,7 +27,6 @@ constexpr canid_t reverse_id = 0x180;
 constexpr canid_t diagnostic_id = 0x280;
 constexpr std::chrono::milliseconds reverse_timeout{300};
 constexpr std::chrono::milliseconds publish_interval{100};
-constexpr int poll_interval_ms = 10;
 
 using Clock = std::chrono::steady_clock;
 using DiagnosticPayload = std::array<std::uint8_t, 3>;
@@ -90,7 +89,8 @@ private:
 
 int run_on_bus(int fd, unsigned int interface_index,
                const camera_health::MonitorTick& tick,
-               const std::atomic<bool>& stop) {
+               const std::atomic<bool>& stop, int poll_interval_ms,
+               const camera_health::DiagnosticPublished& published) {
     const can_filter filter{reverse_id, CAN_SFF_MASK | CAN_EFF_FLAG | CAN_RTR_FLAG};
     if (::setsockopt(fd, SOL_CAN_RAW, CAN_RAW_FILTER, &filter, sizeof(filter)) < 0) {
         std::perror("configure CAN filter");
@@ -131,6 +131,9 @@ int run_on_bus(int fd, unsigned int interface_index,
             if (bytes == CAN_MTU) {
                 last_published = payload;
                 next_publish = now + publish_interval;
+                if (published) {
+                    published(monitor.status(), Clock::now());
+                }
             } else if (bytes >= 0) {
                 std::fputs("unexpected CAN write size\n", stderr);
                 return 1;
@@ -180,7 +183,8 @@ int run_on_bus(int fd, unsigned int interface_index,
 } // namespace
 
 int camera_health::run_camera_health_can(
-    const MonitorTick& tick, const std::atomic<bool>& stop) {
+    const MonitorTick& tick, const std::atomic<bool>& stop, int poll_interval_ms,
+    const DiagnosticPublished& published) {
     const auto interface_index = ::if_nametoindex(can_device);
     if (interface_index == 0) {
         std::perror("find vcan0");
@@ -194,5 +198,5 @@ int camera_health::run_camera_health_can(
     }
 
     const SocketHandle socket{fd};
-    return run_on_bus(socket.fd, interface_index, tick, stop);
+    return run_on_bus(socket.fd, interface_index, tick, stop, poll_interval_ms, published);
 }
